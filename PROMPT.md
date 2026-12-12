@@ -36,3 +36,5 @@ The idea started as a pitch, then came back after trying existing apps:
 - 2026-12-12 — "add a front-camera button. also i18n the app with spanish. and when recording, a transparent banner with yellow of about 20% the screen on top shows "Witness REC" when active."
 - 2026-12-12 — "0.5s lost of a video is ok… statistics are on our side that those won't be the most important 0.5s of the event" (gap at piece switches accepted).
 - 2026-12-12 — "go with f-droid, let's switch to spanish first then. the app name is Testigo now. app.testigo likely does not exist": renamed from Witness, Spanish default, F-Droid as the store.
+- 2026-12-12 — "The installed app name should be TestigoCam, but package remains testigo. so it's easy to find. Let's also create a logo in the style of riot civl unrest. the logo is a camera."
+- 2026-12-12 — "https://github.com/MarAvFe/testigo is public now, you can upload there."

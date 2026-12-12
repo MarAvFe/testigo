@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Changed
+- New pixel-art icon: an orange camera on smoke and flames. The launcher shows **TestigoCam**.
 - Renamed to **Testigo** (package `app.testigo`); clips go to `DCIM/Testigo`. Spanish is now the default
   language, English the translation.
 
