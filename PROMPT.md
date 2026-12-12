@@ -29,4 +29,5 @@ The idea started as a pitch, then came back after trying existing apps:
 
 ## 2. Follow-up directions
 
+- 2026-12-12 — "i love witness": renamed from Riotcorder.
 - 2026-12-12 — first slice built: recording core, saves, buffer setting; waiting for the owner's phone to test.

@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "app.riotcorder"
+    namespace = "app.witness"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "app.riotcorder"
+        applicationId = "app.witness"
         // 26 (Android 8.0): MediaRecorder.setNextOutputFile and detached SurfaceTexture, both load-bearing.
         // Covers roughly 95% of phones in use; going lower means a different recording design.
         minSdk = 26

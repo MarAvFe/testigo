@@ -1,4 +1,4 @@
-package app.riotcorder
+package app.witness
 
 import android.content.ContentValues
 import android.content.Context
@@ -12,9 +12,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Where saved clips go: DCIM/Riotcorder, visible in the gallery. */
+/** Where saved clips go: DCIM/Witness, visible in the gallery. */
 object ClipStore {
-    const val FOLDER = "Riotcorder"
+    const val FOLDER = "Witness"
 
     class Target(val fd: ParcelFileDescriptor, val name: String, private val done: (Boolean) -> Unit) {
         /** Publish the clip if [ok], otherwise remove the partial file. */
@@ -25,7 +25,7 @@ object ClipStore {
     }
 
     fun clipName(wallClockMs: Long): String =
-        "riot_" + SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(Date(wallClockMs)) + ".mp4"
+        "witness_" + SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(Date(wallClockMs)) + ".mp4"
 
     fun open(ctx: Context, name: String): Target =
         if (Build.VERSION.SDK_INT >= 29) openMediaStore(ctx, name) else openLegacy(ctx, name)

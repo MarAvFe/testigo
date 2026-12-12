@@ -1,13 +1,13 @@
-package app.riotcorder
+package app.witness
 
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
 import android.media.MediaMuxer
-import app.riotcorder.core.TrackSpan
-import app.riotcorder.core.joinOffsets
-import app.riotcorder.core.nextMonotonic
+import app.witness.core.TrackSpan
+import app.witness.core.joinOffsets
+import app.witness.core.nextMonotonic
 import java.io.File
 import java.io.FileDescriptor
 import java.nio.ByteBuffer

@@ -1,4 +1,4 @@
-package app.riotcorder
+package app.witness
 
 import android.content.Context
 
@@ -8,12 +8,12 @@ object Prefs {
     private const val DEFAULT_MINUTES = 5
 
     fun bufferMinutes(ctx: Context): Int =
-        ctx.getSharedPreferences("riotcorder", Context.MODE_PRIVATE)
+        ctx.getSharedPreferences("witness", Context.MODE_PRIVATE)
             .getInt("buffer_minutes", DEFAULT_MINUTES)
             .takeIf { it in BUFFER_CHOICES } ?: DEFAULT_MINUTES
 
     fun setBufferMinutes(ctx: Context, minutes: Int) {
         require(minutes in BUFFER_CHOICES)
-        ctx.getSharedPreferences("riotcorder", Context.MODE_PRIVATE).edit().putInt("buffer_minutes", minutes).apply()
+        ctx.getSharedPreferences("witness", Context.MODE_PRIVATE).edit().putInt("buffer_minutes", minutes).apply()
     }
 }

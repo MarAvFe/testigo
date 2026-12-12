@@ -1,4 +1,4 @@
-package app.riotcorder.core
+package app.witness.core
 
 /** What the joiner learned about one track of one piece: first and last sample times, in microseconds. */
 data class TrackSpan(val firstUs: Long, val lastUs: Long, val frameUs: Long)

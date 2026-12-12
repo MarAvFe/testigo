@@ -1,4 +1,4 @@
-package app.riotcorder.core
+package app.witness.core
 
 data class VideoSize(val width: Int, val height: Int) {
     val pixels: Int get() = width * height

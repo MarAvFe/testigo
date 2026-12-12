@@ -1,4 +1,4 @@
-package app.riotcorder.core
+package app.witness.core
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

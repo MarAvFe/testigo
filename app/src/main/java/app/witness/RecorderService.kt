@@ -1,4 +1,4 @@
-package app.riotcorder
+package app.witness
 
 import android.Manifest
 import android.app.Notification
@@ -19,9 +19,9 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import android.view.Surface
-import app.riotcorder.core.SaveRequest
-import app.riotcorder.core.SegmentLedger
-import app.riotcorder.core.VideoConfig
+import app.witness.core.SaveRequest
+import app.witness.core.SegmentLedger
+import app.witness.core.VideoConfig
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -49,7 +49,7 @@ class RecorderService : Service(), CameraRecorder.Listener {
 
     inner class LocalBinder : Binder() { val service: RecorderService get() = this@RecorderService }
 
-    private val camThread = HandlerThread("riotcorder-camera").apply { start() }
+    private val camThread = HandlerThread("witness-camera").apply { start() }
     private val cam = Handler(camThread.looper)
     private val joinPool = Executors.newSingleThreadExecutor() // one save at a time keeps memory and disk calm
     private lateinit var segmentsDir: File
@@ -87,7 +87,7 @@ class RecorderService : Service(), CameraRecorder.Listener {
         cam.post {
             if (recorder?.recording == true) return@post
             wakeLock = getSystemService(PowerManager::class.java)
-                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "riotcorder:recording").apply { acquire() }
+                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "witness:recording").apply { acquire() }
             recorder = CameraRecorder(this, segmentsDir, cam, audio, this).also { it.start(deviceDegrees) }
         }
     }
@@ -246,8 +246,8 @@ class RecorderService : Service(), CameraRecorder.Listener {
     }
 
     companion object {
-        const val ACTION_SAVE = "app.riotcorder.SAVE"
-        const val ACTION_STOP = "app.riotcorder.STOP"
+        const val ACTION_SAVE = "app.witness.SAVE"
+        const val ACTION_STOP = "app.witness.STOP"
         const val EXTRA_DEVICE_DEGREES = "device_degrees"
         private const val CHANNEL = "recording"
         private const val NOTIFICATION_ID = 1

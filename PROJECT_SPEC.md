@@ -1,12 +1,12 @@
-# Riotcorder: spec
+# Witness: spec
 
-Working name; the owner is choosing between five names (see `docs/DECISIONS.md`).
+Named Witness by the owner (working name was Riotcorder).
 
 ## The problem
 
 You are on foot (a protest, a confrontation, anything that happens fast) and something worth keeping already
 happened. Dashcam apps can do "loop and lock", but they are built for cars: many settings, segment lengths,
-storage menus. Riotcorder is the same idea cut down to one job: it always holds the last few minutes, and one tap
+storage menus. Witness is the same idea cut down to one job: it always holds the last few minutes, and one tap
 keeps them.
 
 **Success:** open the app, put the phone in a pocket or lock the screen, and an hour later one tap (in the app, on the
@@ -41,7 +41,7 @@ mode, front camera, iPhone, picking resolution or bitrate.
   the pieces a pending save needs.
 - Save: the ledger pins the finished pieces that overlap the buffer, waits for the current piece to finish, then
   `ClipJoiner` copies all samples into one MP4 with `MediaExtractor`/`MediaMuxer` (no re-encode), offsetting
-  timestamps so pieces follow each other, and writes it to `DCIM/Riotcorder`.
+  timestamps so pieces follow each other, and writes it to `DCIM/Witness`.
 - The preview exists only while the app is on screen. When the screen locks or the app leaves, the camera session is
   rebuilt with the recorder as its only output (a preview nobody reads would stall the camera, recorder included).
   Each rebuild freezes the video for a fraction of a second; audio keeps going.

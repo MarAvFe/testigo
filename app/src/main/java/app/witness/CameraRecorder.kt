@@ -1,4 +1,4 @@
-package app.riotcorder
+package app.witness
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -16,14 +16,14 @@ import android.os.SystemClock
 import android.util.Log
 import android.util.Range
 import android.view.Surface
-import app.riotcorder.core.FpsRange
-import app.riotcorder.core.VideoConfig
-import app.riotcorder.core.VideoSize
-import app.riotcorder.core.AUDIO_BITRATE
-import app.riotcorder.core.AUDIO_SAMPLE_RATE
-import app.riotcorder.core.chooseVideoConfig
-import app.riotcorder.core.orientationHint
-import app.riotcorder.core.segmentBytes
+import app.witness.core.FpsRange
+import app.witness.core.VideoConfig
+import app.witness.core.VideoSize
+import app.witness.core.AUDIO_BITRATE
+import app.witness.core.AUDIO_SAMPLE_RATE
+import app.witness.core.chooseVideoConfig
+import app.witness.core.orientationHint
+import app.witness.core.segmentBytes
 import java.io.File
 
 /**
@@ -226,5 +226,5 @@ class CameraRecorder(
         listener.onFailed(message)
     }
 
-    companion object { const val TAG = "Riotcorder" }
+    companion object { const val TAG = "Witness" }
 }

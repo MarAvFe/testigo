@@ -4,7 +4,7 @@ Format: reading taken — reason — how to change.
 
 ## Setup (2026-12-12)
 - **No template fits; skeleton from `single-file-web-tool`, web files removed** — the new-project skill has no Android template; its shared docs still apply — to change: nothing to undo, the web parts are gone.
-- **Working name Riotcorder, package `app.riotcorder`** — the owner's suggestion; five names offered, choice pending — to change: rename `applicationId`/`namespace` in `app/build.gradle.kts`, the package folders, `app_name`, and this repo; do it before anyone installs it, since a new id is a new app.
+- **Name Witness, package `app.witness`** (owner, 2026-12-12: "i love witness", from five offered; working name was Riotcorder) — says what it is without alarming anyone who glances at the screen; renamed before the first install, since a new id is a new app — to change: `applicationId`/`namespace` in `app/build.gradle.kts`, the package folders, `app_name`, the DCIM folder in `ClipStore`.
 - **Native Kotlin, Camera2 + MediaRecorder, no AndroidX** — gapless pieces need `MediaRecorder.setNextOutputFile`, which CameraX doesn't expose; no libraries keeps the APK under 1 MB with nothing to update — to change: CameraX would mean a short gap at every piece switch.
 - **minSdk 26 (Android 8.0)** — owner wanted 80%+ of phones; 26 is the lowest with `setNextOutputFile` and covers roughly 95% — to change: lower means a different recording design (two recorders overlapping).
 - **1080p, 60 fps only when camera and encoder both confirm it, else 30; 16 / 10 Mbps** — owner: "defaults to 1080p and 60fps", no 4K — to change: `core/CameraChoice.kt`.

@@ -1,4 +1,4 @@
-package app.riotcorder
+package app.witness
 
 import android.Manifest
 import android.app.Activity
@@ -26,8 +26,8 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
-import app.riotcorder.core.bufferBytes
-import app.riotcorder.core.snapDeviceDegrees
+import app.witness.core.bufferBytes
+import app.witness.core.snapDeviceDegrees
 
 /**
  * One screen: live preview, a big SAVE button, the buffer length, and Stop. Recording itself lives in
