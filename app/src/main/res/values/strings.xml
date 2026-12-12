@@ -13,4 +13,11 @@
     <string name="notif_buffer">Holding the last %1$d min. SAVE keeps it.</string>
     <string name="notif_saving">Saving… recording continues</string>
     <string name="notif_saved">%1$d saved · still recording</string>
+    <string name="not_recording">NOT\nRECORDING</string>
+    <string name="start_recording">● Start recording</string>
+    <string name="my_clips">My clips</string>
+    <string name="idle_saving">Saving what was recorded…</string>
+    <string name="idle_saved">Saved in %1$s</string>
+    <string name="idle_hint">Nothing is being kept right now.</string>
+    <string name="clips_where">Your clips are in %1$s (Files or Gallery app).</string>
 </resources>

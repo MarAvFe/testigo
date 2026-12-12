@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Stop saves the buffer up to that moment, then shows a NOT RECORDING screen (camera view tinted yellow) with
+  Start recording and My clips, instead of closing the app.
+
 ### Fixed
 - Recording no longer stops at the first 15-second piece switch on phones whose encoder uses B-frames (Pixel 8a):
   Witness asks for H.264 Baseline profile.

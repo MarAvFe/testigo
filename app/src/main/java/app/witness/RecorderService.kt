@@ -54,13 +54,14 @@ class RecorderService : Service(), CameraRecorder.Listener {
     private val joinPool = Executors.newSingleThreadExecutor() // one save at a time keeps memory and disk calm
     private lateinit var segmentsDir: File
     private lateinit var ledger: SegmentLedger
-    private var recorder: CameraRecorder? = null
+    @Volatile private var recorder: CameraRecorder? = null
     private var wakeLock: PowerManager.WakeLock? = null
     @Volatile var state = State()
         private set
 
     override fun onCreate() {
         super.onCreate()
+        active = this
         segmentsDir = File(noBackupFilesDir, "segments").apply { mkdirs() }
         // Pieces left by a crash or a killed process are old buffer: they would have expired anyway.
         segmentsDir.listFiles()?.forEach { it.delete() }
@@ -109,7 +110,9 @@ class RecorderService : Service(), CameraRecorder.Listener {
         updateNotification()
     }
 
+    /** Stop recording, saving the buffer up to now first (owner: "stop saves to that point"). */
     fun stopRecording() {
+        if (recorder?.recording == true) ledger.requestSave(SystemClock.elapsedRealtime())
         recorder?.stop()
         recorder = null
         wakeLock?.let { if (it.isHeld) it.release() }
@@ -254,6 +257,7 @@ class RecorderService : Service(), CameraRecorder.Listener {
         PendingIntent.getService(this, code, Intent(this, RecorderService::class.java).setAction(action), PendingIntent.FLAG_IMMUTABLE)
 
     override fun onDestroy() {
+        if (active === this) active = null
         cam.post { recorder?.stop(); recorder = null }
         wakeLock?.let { if (it.isHeld) it.release() }
         joinPool.shutdown()
@@ -261,12 +265,19 @@ class RecorderService : Service(), CameraRecorder.Listener {
         super.onDestroy()
     }
 
+    /** True while the recorder holds (or is opening) the camera; the activity's preview waits for false. */
+    val cameraBusy: Boolean get() = recorder != null
+
     companion object {
         const val ACTION_SAVE = "app.witness.SAVE"
         const val ACTION_STOP = "app.witness.STOP"
         const val EXTRA_DEVICE_DEGREES = "device_degrees"
         private const val CHANNEL = "recording"
         private const val NOTIFICATION_ID = 1
+
+        /** The running service in this process, if any: lets the screen know at once whether the camera is taken. */
+        @Volatile var active: RecorderService? = null
+            private set
 
         fun start(ctx: Context, deviceDegrees: Int) =
             ctx.startForegroundService(Intent(ctx, RecorderService::class.java).putExtra(EXTRA_DEVICE_DEGREES, deviceDegrees))
