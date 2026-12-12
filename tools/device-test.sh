@@ -17,7 +17,8 @@ sh() { "$ADB" shell "$@" | tr -d '\r'; }
 [ -f "$APK" ] || ./selftest.sh >/dev/null || { echo "FAIL: build"; exit 1; }
 "$ADB" get-state >/dev/null 2>&1 || { echo "FAIL: no phone, or more than one device (plug in one, or set ANDROID_SERIAL)"; exit 1; }
 # Other Android devices sit on this USB too (the LibreEcho): only ever install on something with a camera.
-sh pm list features | grep -q 'feature:android.hardware.camera' || { echo "FAIL: the connected device has no camera; not a phone"; exit 1; }
+features=$(sh pm list features)   # read first: `grep -q` on a pipe under pipefail misreports
+grep -q 'feature:android.hardware.camera' <<<"$features" || { echo "FAIL: the connected device has no camera; not a phone"; exit 1; }
 echo "phone: $(sh getprop ro.product.manufacturer) $(sh getprop ro.product.model), Android $(sh getprop ro.build.version.release) (API $(sh getprop ro.build.version.sdk))"
 
 "$ADB" install -r -g "$(win "$APK")" >/dev/null || { echo "FAIL: install"; exit 1; }

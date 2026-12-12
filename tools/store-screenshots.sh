@@ -19,8 +19,10 @@ sh() { "$ADB" shell "$@" < /dev/null | tr -d '\r'; }
 win() { if [[ "$ADB" == *.exe ]]; then wslpath -w "$1"; else echo "$1"; fi; }
 
 # Other Android devices share this USB (a smart speaker): only touch something with a camera.
-sh pm list features | grep -q 'feature:android.hardware.camera' || { echo "connected device has no camera"; exit 1; }
-sh dumpsys window | grep -qE 'mDreamingLockscreen=true|isKeyguardShowing=true' && { echo "unlock the phone first"; exit 1; }
+features=$(sh pm list features)   # read first: `grep -q` on a pipe under pipefail misreports
+grep -q 'feature:android.hardware.camera' <<<"$features" || { echo "connected device has no camera"; exit 1; }
+win_state=$(sh dumpsys window)
+grep -qE 'mDreamingLockscreen=true|isKeyguardShowing=true' <<<"$win_state" && { echo "unlock the phone first"; exit 1; }
 
 yes=0; bg=""; focus=0.5
 while [ $# -gt 0 ]; do
