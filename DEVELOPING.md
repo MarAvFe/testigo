@@ -1,14 +1,14 @@
-# Developing Witness
+# Developing Testigo
 
 Native Android in Kotlin, no libraries beyond the platform. Design and open questions: [PROJECT_SPEC.md](PROJECT_SPEC.md).
 
 ## Layout
 
-- `app/src/main/java/app/witness/core/`: pure Kotlin (no Android types), unit-tested: the rolling-buffer ledger,
+- `app/src/main/java/app/testigo/core/`: pure Kotlin (no Android types), unit-tested: the rolling-buffer ledger,
   camera/bitrate choice, join timing.
 - `CameraRecorder.kt`: Camera2 into one `MediaRecorder` that switches to a new ~15 s piece without stopping.
 - `RecorderService.kt`: foreground service (camera + microphone) that owns recording, the ledger and saves.
-- `ClipJoiner.kt` / `ClipStore.kt`: copy pieces into one MP4 (no re-encode) and publish it to `DCIM/Witness`.
+- `ClipJoiner.kt` / `ClipStore.kt`: copy pieces into one MP4 (no re-encode) and publish it to `DCIM/Testigo`.
 - `MainActivity.kt`: the one screen, built in code (no XML layouts).
 
 ## Toolchain

@@ -18,10 +18,11 @@
 
     <application
         android:allowBackup="false"
+        android:localeConfig="@xml/locales_config"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Witness">
+        android:theme="@style/Theme.Testigo">
 
         <activity
             android:name=".MainActivity"
@@ -32,9 +33,9 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Lets a shortcut or `adb shell am start -a app.witness.SAVE` save a clip. -->
+            <!-- Lets a shortcut or `adb shell am start -a app.testigo.SAVE` save a clip. -->
             <intent-filter>
-                <action android:name="app.witness.SAVE" />
+                <action android:name="app.testigo.SAVE" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>

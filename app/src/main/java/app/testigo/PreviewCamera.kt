@@ -1,4 +1,4 @@
-package app.witness
+package app.testigo
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -20,7 +20,7 @@ import java.util.concurrent.TimeUnit
  */
 class PreviewCamera(ctx: Context, private val surface: Surface, private val front: Boolean, @Volatile private var zoom: Float) {
     private val cameras = ctx.getSystemService(CameraManager::class.java)
-    private val thread = HandlerThread("witness-preview").apply { start() }
+    private val thread = HandlerThread("testigo-preview").apply { start() }
     private val handler = Handler(thread.looper)
     @Volatile private var device: CameraDevice? = null
     @Volatile private var session: CameraCaptureSession? = null

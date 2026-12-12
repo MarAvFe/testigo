@@ -1,4 +1,4 @@
-package app.witness
+package app.testigo
 
 import android.content.ContentValues
 import android.content.Context
@@ -12,9 +12,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Where saved clips go: DCIM/Witness, visible in the gallery. */
+/** Where saved clips go: DCIM/Testigo, visible in the gallery. */
 object ClipStore {
-    const val FOLDER = "Witness"
+    const val FOLDER = "Testigo"
 
     class Target(val fd: ParcelFileDescriptor, val name: String, private val done: (Boolean) -> Unit) {
         /** Publish the clip if [ok], otherwise remove the partial file. */
@@ -26,7 +26,7 @@ object ClipStore {
 
     /** [part] > 0 numbers the clips of one save that spans a quality or camera change. */
     fun clipName(wallClockMs: Long, part: Int = 0): String =
-        "witness_" + SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(Date(wallClockMs)) +
+        "testigo_" + SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(Date(wallClockMs)) +
             (if (part > 0) "_$part" else "") + ".mp4"
 
     fun open(ctx: Context, name: String): Target =

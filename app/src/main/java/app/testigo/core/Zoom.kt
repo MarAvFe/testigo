@@ -1,4 +1,4 @@
-package app.witness.core
+package app.testigo.core
 
 import kotlin.math.ln
 import kotlin.math.pow

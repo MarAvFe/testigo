@@ -1,34 +1,34 @@
 <resources>
-    <string name="app_name" translatable="false">Witness</string>
-    <string name="save">SAVE</string>
-    <string name="stop">Stop</string>
-    <string name="minutes_short">%1$d min</string>
-    <string name="starting">Starting camera…</string>
-    <string name="need_camera">Witness needs the camera to record. Allow it in Settings → Apps → Witness.</string>
-    <string name="hint">Tap SAVE (or a volume key) to keep the buffer. Recording never stops.</string>
-    <string name="saving">Saving… recording continues</string>
-    <string name="saved_as">%1$d saved in %2$s</string>
-    <string name="channel_recording">Recording</string>
-    <string name="notif_title">Witness is recording</string>
-    <string name="notif_buffer">Holding the last %1$d min. SAVE keeps it.</string>
-    <string name="notif_saving">Saving… recording continues</string>
-    <string name="notif_saved">%1$d saved · still recording</string>
-    <string name="not_recording">NOT\nRECORDING</string>
-    <string name="start_recording">● Start recording</string>
-    <string name="my_clips">My clips</string>
-    <string name="idle_saving">Saving what was recorded…</string>
-    <string name="idle_saved">Saved in %1$s</string>
-    <string name="idle_hint">Nothing is being kept right now.</string>
-    <string name="clips_where">Your clips are in %1$s (Files or Gallery app).</string>
-    <string name="rec_banner" translatable="false">● Witness REC</string>
+    <string name="app_name" translatable="false">Testigo</string>
+    <string name="rec_banner" translatable="false">● Testigo REC</string>
     <string name="quality_chip" translatable="false">%1$s ▾</string>
     <string name="size_mb" translatable="false">%1$d MB</string>
-    <string name="size_gb">%1$.1f GB</string>
     <string name="zoom_label" translatable="false">%1$.1f×</string>
-    <string name="camera_front">⇄ Front</string>
-    <string name="camera_back">⇄ Back</string>
-    <string name="err_camera_taken">Another app took the camera.</string>
-    <string name="err_camera">The camera stopped working.</string>
-    <string name="err_recorder">Recording stopped unexpectedly.</string>
-    <string name="err_save">Could not save the clip.</string>
+    <string name="save">GUARDAR</string>
+    <string name="stop">Detener</string>
+    <string name="minutes_short">%1$d min</string>
+    <string name="starting">Iniciando cámara…</string>
+    <string name="need_camera">Testigo necesita la cámara para grabar. Permítala en Ajustes → Apps → Testigo.</string>
+    <string name="hint">Toque GUARDAR (o una tecla de volumen) para conservar lo grabado. La grabación nunca se detiene.</string>
+    <string name="saving">Guardando… sigue grabando</string>
+    <string name="saved_as">%1$d guardados en %2$s</string>
+    <string name="channel_recording">Grabación</string>
+    <string name="notif_title">Testigo está grabando</string>
+    <string name="notif_buffer">Conserva los últimos %1$d min. GUARDAR los mantiene.</string>
+    <string name="notif_saving">Guardando… sigue grabando</string>
+    <string name="notif_saved">%1$d guardados · sigue grabando</string>
+    <string name="not_recording">NO\nGRABANDO</string>
+    <string name="start_recording">● Empezar a grabar</string>
+    <string name="my_clips">Mis videos</string>
+    <string name="idle_saving">Guardando lo grabado…</string>
+    <string name="idle_saved">Guardado en %1$s</string>
+    <string name="idle_hint">No se está conservando nada en este momento.</string>
+    <string name="clips_where">Sus videos están en %1$s (app Archivos o Galería).</string>
+    <string name="size_gb">%1$.1f GB</string>
+    <string name="camera_front">⇄ Frontal</string>
+    <string name="camera_back">⇄ Trasera</string>
+    <string name="err_camera_taken">Otra app tomó la cámara.</string>
+    <string name="err_camera">La cámara dejó de funcionar.</string>
+    <string name="err_recorder">La grabación se detuvo inesperadamente.</string>
+    <string name="err_save">No se pudo guardar el video.</string>
 </resources>

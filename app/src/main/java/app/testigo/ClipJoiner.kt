@@ -1,13 +1,13 @@
-package app.witness
+package app.testigo
 
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
 import android.media.MediaMuxer
-import app.witness.core.TrackSpan
-import app.witness.core.joinOffsets
-import app.witness.core.nextMonotonic
+import app.testigo.core.TrackSpan
+import app.testigo.core.joinOffsets
+import app.testigo.core.nextMonotonic
 import java.io.File
 import java.io.FileDescriptor
 import java.nio.ByteBuffer

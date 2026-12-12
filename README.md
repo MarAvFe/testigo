@@ -1,4 +1,4 @@
-# Witness
+# Testigo
 
 **An Android camera that always holds the last few minutes. Tap SAVE and they're kept as one video, while it keeps
 recording.** Built for being on foot when something happens fast: open it, lock the screen or put the phone away, and
@@ -8,11 +8,11 @@ save the moment after it happened.
 
 ## Use
 
-1. Open Witness. It asks for the camera, microphone and notifications once, then starts recording by itself.
+1. Open Testigo. It asks for the camera, microphone and notifications once, then starts recording by itself.
 2. Lock the screen, switch apps, or pocket the phone: it keeps recording. A notification shows it's running.
 3. When something happens, tap **SAVE**: on the big button, on the notification (works from the lock screen), or with
    a volume key while the app is open. Recording doesn't stop.
-4. The clip appears in your gallery under **DCIM/Witness** a few seconds later. It covers the buffer before your tap
+4. The clip appears in your gallery under **DCIM/Testigo** a few seconds later. It covers the buffer before your tap
    and runs up to 15 seconds after it.
 
 | Control | What it does |

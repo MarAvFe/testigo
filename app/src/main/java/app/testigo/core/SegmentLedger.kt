@@ -1,4 +1,4 @@
-package app.witness.core
+package app.testigo.core
 
 /** One finished piece of the rolling recording. Times are milliseconds on a monotonic clock. */
 data class Segment(val file: String, val startMs: Long, val endMs: Long, val tag: String = "") {

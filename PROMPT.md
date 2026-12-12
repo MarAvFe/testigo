@@ -31,3 +31,8 @@ The idea started as a pitch, then came back after trying existing apps:
 
 - 2026-12-12 — "i love witness": renamed from Riotcorder.
 - 2026-12-12 — first slice built: recording core, saves, buffer setting; waiting for the owner's phone to test.
+- 2026-12-12 — "when pressing stop. app shouldn't close, instead apply a strong yellow filter on the camera and print large "not recording". and offer 2 buttons: start recording and files or recording or something friendly that opens the folder with the previous files. also stop (if not obvious) saves to that point."
+- 2026-12-12 — "the camera perspective looks weird, kind of zoomed in… user should be able to zoom on demand by pinching or with a vertical slider. also tapping 1080p60 should open a dropdown (still keep recording) with 360p30, 720p30 and 1080p30… in parenthesis on the selection prints the (300MB) if that's what the current value (5min) will take."
+- 2026-12-12 — "add a front-camera button. also i18n the app with spanish. and when recording, a transparent banner with yellow of about 20% the screen on top shows "Witness REC" when active."
+- 2026-12-12 — "0.5s lost of a video is ok… statistics are on our side that those won't be the most important 0.5s of the event" (gap at piece switches accepted).
+- 2026-12-12 — "go with f-droid, let's switch to spanish first then. the app name is Testigo now. app.testigo likely does not exist": renamed from Witness, Spanish default, F-Droid as the store.

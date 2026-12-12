@@ -26,19 +26,20 @@ done
 # No network: the app must never be able to send footage anywhere by itself.
 grep -q "android.permission.INTERNET'" <<<"$perms" && fail "INTERNET permission must not be declared"
 
-# Every on-screen text exists in Spanish too (the owner asked for both; Android silently falls back to English).
+# Every on-screen text exists in English too: Spanish is the default (values/), English the translation
+# (values-en/), and Android silently falls back to Spanish for a missing one.
 missing=$(python3 - <<'PY'
 import re
 def names(p, only_translatable):
     x = open(p, encoding="utf-8").read()
     return {m.group(1) for m in re.finditer(r'<string name="([^"]+)"([^>]*)>', x)
             if not (only_translatable and 'translatable="false"' in m.group(2))}
-en = names("app/src/main/res/values/strings.xml", True)
-es = names("app/src/main/res/values-es/strings.xml", False)
-print(" ".join(sorted(en - es)))
+default = names("app/src/main/res/values/strings.xml", True)
+en = names("app/src/main/res/values-en/strings.xml", False)
+print(" ".join(sorted(default - en)))
 PY
 )
-[ -z "$missing" ] || fail "strings missing in values-es: $missing"
+[ -z "$missing" ] || fail "strings missing in values-en: $missing"
 # camera|microphone = 0x40|0x80 = 0xc0
 grep -q 'foregroundServiceType(0x01010599)=(type 0x11)0xc0' <<<"$manifest" || fail "service is not a camera+microphone foreground service"
 

@@ -1,4 +1,4 @@
-package app.witness
+package app.testigo
 
 import android.Manifest
 import android.app.Activity
@@ -38,12 +38,12 @@ import android.widget.PopupMenu
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
-import app.witness.core.Quality
-import app.witness.core.VideoConfig
-import app.witness.core.ZoomRange
-import app.witness.core.bufferBytes
-import app.witness.core.label
-import app.witness.core.snapDeviceDegrees
+import app.testigo.core.Quality
+import app.testigo.core.VideoConfig
+import app.testigo.core.ZoomRange
+import app.testigo.core.bufferBytes
+import app.testigo.core.label
+import app.testigo.core.snapDeviceDegrees
 
 /**
  * One screen: live view, a big SAVE button, the buffer length, quality, zoom, front/back, and Stop. Recording
@@ -60,7 +60,7 @@ class MainActivity : Activity() {
     private val bufferButtons = HashMap<Int, Button>()
     private var saveWhenBound = false
 
-    // Top band: "● Witness REC" on a light yellow while recording; the info row (time, quality, size, camera)
+    // Top band: "● Testigo REC" on a light yellow while recording; the info row (time, quality, size, camera)
     // stays in both states.
     private lateinit var topBand: LinearLayout
     private lateinit var recTitle: TextView
@@ -338,7 +338,7 @@ class MainActivity : Activity() {
             Intent(Intent.ACTION_VIEW, MediaStore.Video.Media.EXTERNAL_CONTENT_URI),
         )
         for (i in tries) {
-            // No grant flags: Witness doesn't own these URIs, and asking to grant one is a SecurityException (crash
+            // No grant flags: Testigo doesn't own these URIs, and asking to grant one is a SecurityException (crash
             // seen on Pixel 8a). Any refusal falls through to the next way.
             try { startActivity(i); return } catch (_: Exception) {}
         }

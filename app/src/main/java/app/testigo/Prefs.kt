@@ -1,14 +1,14 @@
-package app.witness
+package app.testigo
 
 import android.content.Context
-import app.witness.core.Quality
+import app.testigo.core.Quality
 
 /** Settings: buffer length, recording quality, zoom, and how far this phone's encoder overshoots its bitrate. */
 object Prefs {
     val BUFFER_CHOICES = listOf(2, 5, 10, 20)
     private const val DEFAULT_MINUTES = 5
 
-    private fun sp(ctx: Context) = ctx.getSharedPreferences("witness", Context.MODE_PRIVATE)
+    private fun sp(ctx: Context) = ctx.getSharedPreferences("testigo", Context.MODE_PRIVATE)
 
     fun bufferMinutes(ctx: Context): Int =
         sp(ctx).getInt("buffer_minutes", DEFAULT_MINUTES).takeIf { it in BUFFER_CHOICES } ?: DEFAULT_MINUTES

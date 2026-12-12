@@ -1,4 +1,4 @@
-package app.witness.core
+package app.testigo.core
 
 data class VideoSize(val width: Int, val height: Int) {
     val pixels: Int get() = width * height
@@ -109,7 +109,7 @@ fun snapDeviceDegrees(angle: Int): Int = if (angle < 0) 0 else ((angle + 45) / 9
 
 /**
  * The lowest H.264 level that holds [config], as a MediaCodecInfo.CodecProfileLevel AVCLevel* value, or null if
- * even 5.2 is too small. Witness records Baseline profile because Baseline has no B-frames: with B-frames the
+ * even 5.2 is too small. Testigo records Baseline profile because Baseline has no B-frames: with B-frames the
  * frame after a piece switch can carry a timestamp before the new piece's first key frame, and the MP4 writer
  * then rejects it (seen on a Pixel 8a: error 0x10000064/-1007 at the first switch).
  */

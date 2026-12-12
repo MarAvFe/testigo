@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "app.witness"
+    namespace = "app.testigo"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "app.witness"
+        applicationId = "app.testigo"
         // 26 (Android 8.0): MediaRecorder.setNextOutputFile and detached SurfaceTexture, both load-bearing.
         // Covers roughly 95% of phones in use; going lower means a different recording design.
         minSdk = 26

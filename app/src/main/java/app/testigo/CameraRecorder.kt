@@ -1,4 +1,4 @@
-package app.witness
+package app.testigo
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -17,13 +17,13 @@ import android.os.SystemClock
 import android.util.Log
 import android.util.Range
 import android.view.Surface
-import app.witness.core.Quality
-import app.witness.core.VideoConfig
-import app.witness.core.AUDIO_BITRATE
-import app.witness.core.AUDIO_SAMPLE_RATE
-import app.witness.core.avcLevelFor
-import app.witness.core.orientationHint
-import app.witness.core.segmentBytes
+import app.testigo.core.Quality
+import app.testigo.core.VideoConfig
+import app.testigo.core.AUDIO_BITRATE
+import app.testigo.core.AUDIO_SAMPLE_RATE
+import app.testigo.core.avcLevelFor
+import app.testigo.core.orientationHint
+import app.testigo.core.segmentBytes
 import java.io.File
 
 /**
@@ -241,7 +241,7 @@ class CameraRecorder(
     }
 
     companion object {
-        const val TAG = "Witness"
+        const val TAG = "Testigo"
         private val counter = java.util.concurrent.atomic.AtomicInteger()
     }
 }

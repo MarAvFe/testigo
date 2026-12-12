@@ -1,4 +1,4 @@
-package app.witness
+package app.testigo
 
 import android.content.Context
 import android.graphics.Rect
@@ -10,14 +10,14 @@ import android.media.MediaFormat
 import android.media.MediaRecorder
 import android.os.Build
 import android.util.Size
-import app.witness.core.FpsRange
-import app.witness.core.Quality
-import app.witness.core.VideoConfig
-import app.witness.core.VideoSize
-import app.witness.core.ZoomRange
-import app.witness.core.chooseVideoConfig
-import app.witness.core.cropFor
-import app.witness.core.qualityOptions
+import app.testigo.core.FpsRange
+import app.testigo.core.Quality
+import app.testigo.core.VideoConfig
+import app.testigo.core.VideoSize
+import app.testigo.core.ZoomRange
+import app.testigo.core.chooseVideoConfig
+import app.testigo.core.cropFor
+import app.testigo.core.qualityOptions
 
 /** Camera facts and request settings shared by the recorder and the NOT RECORDING view, so both frame alike. */
 object CameraTuning {

@@ -1,4 +1,4 @@
-package app.witness.core
+package app.testigo.core
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
