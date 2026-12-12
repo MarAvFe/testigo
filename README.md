@@ -6,6 +6,8 @@
 recording.** Built for being on foot when something happens fast: open it, lock the screen or put the phone away, and
 save the moment after it happened.
 
+<img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/2.png" width="300" alt="TestigoCam recording, with the quality menu open: 1080p60, 1080p30, 720p30 and 360p30, each with the space it takes">
+
 <!-- Screenshots: fastlane/metadata/android/*/images/phoneScreenshots, taken with tools/store-screenshots.sh. -->
 
 ## Use
