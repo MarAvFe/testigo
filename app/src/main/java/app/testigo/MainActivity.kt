@@ -378,6 +378,7 @@ class MainActivity : Activity() {
         }
         val width = resources.displayMetrics.widthPixels
         root.addView(preview, FrameLayout.LayoutParams(width, width * 16 / 9, Gravity.TOP))
+        demoBackground(width, width * 16 / 9)?.let { root.addView(it, FrameLayout.LayoutParams(width, width * 16 / 9, Gravity.TOP)) }
 
         idleTint = View(this).apply { setBackgroundColor(YELLOW_IDLE); visibility = View.GONE }
         root.addView(idleTint, FrameLayout.LayoutParams(-1, -1))
@@ -514,6 +515,28 @@ class MainActivity : Activity() {
 
         root.addView(bottom, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
         return root
+    }
+
+    /**
+     * Store screenshots only: in a debug build started with `--ez demo_background true`, cover the camera view with
+     * files/demo-background.jpg (put there by tools/store-screenshots.sh), cropped at `demo_focus` (0 = left edge,
+     * 1 = right edge). Recording still runs underneath; release builds never take this path.
+     */
+    private fun demoBackground(w: Int, h: Int): View? {
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE == 0) return null
+        if (intent?.getBooleanExtra("demo_background", false) != true) return null
+        val bmp = android.graphics.BitmapFactory.decodeFile(java.io.File(filesDir, "demo-background.jpg").path) ?: return null
+        val focus = intent.getFloatExtra("demo_focus", 0.5f).coerceIn(0f, 1f)
+        val scale = maxOf(w.toFloat() / bmp.width, h.toFloat() / bmp.height)
+        val m = android.graphics.Matrix().apply {
+            setScale(scale, scale)
+            postTranslate((w - bmp.width * scale) * focus, (h - bmp.height * scale) / 2f)
+        }
+        return android.widget.ImageView(this).apply {
+            setImageBitmap(bmp)
+            scaleType = android.widget.ImageView.ScaleType.MATRIX
+            imageMatrix = m
+        }
     }
 
     companion object {
