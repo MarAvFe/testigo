@@ -1,7 +1,7 @@
 package app.witness.core
 
 /** One finished piece of the rolling recording. Times are milliseconds on a monotonic clock. */
-data class Segment(val file: String, val startMs: Long, val endMs: Long) {
+data class Segment(val file: String, val startMs: Long, val endMs: Long, val tag: String = "") {
     val durationMs: Long get() = endMs - startMs
 }
 
@@ -24,6 +24,7 @@ class SegmentLedger(bufferMs: Long) {
     private val finished = ArrayDeque<Segment>()
     private val pins = HashMap<String, Int>()
     private var current: Pair<String, Long>? = null
+    private var currentTag = "" // the recording format: pieces of different formats can't be joined into one clip
     private class Waiting(val id: Int, val pressMs: Long, val pinned: List<Segment>)
     private val waiting = ArrayList<Waiting>()
     private var nextId = 1
@@ -33,9 +34,10 @@ class SegmentLedger(bufferMs: Long) {
     val pendingCount: Int get() = waiting.size
 
     /** Recording started (or restarted) on [file] at [startMs]. */
-    fun start(file: String, startMs: Long) {
+    fun start(file: String, startMs: Long, tag: String = "") {
         check(current == null) { "a piece is already recording" }
         current = file to startMs
+        currentTag = tag
     }
 
     /**
@@ -44,7 +46,7 @@ class SegmentLedger(bufferMs: Long) {
      */
     fun finish(endMs: Long, nextFile: String?): List<SaveRequest> {
         val (file, startMs) = checkNotNull(current) { "no piece is recording" }
-        val seg = Segment(file, startMs, maxOf(endMs, startMs))
+        val seg = Segment(file, startMs, maxOf(endMs, startMs), currentTag)
         finished.addLast(seg)
         current = nextFile?.let { it to endMs }
         // Every waiting save was taken while this piece was recording, so this piece completes all of them.
@@ -112,4 +114,13 @@ class SegmentLedger(bufferMs: Long) {
         val n = (pins[file] ?: return) - 1
         if (n <= 0) pins.remove(file) else pins[file] = n
     }
+}
+
+/** Split a save's pieces where the recording format changed; each run becomes its own clip. */
+fun splitByTag(segments: List<Segment>): List<List<Segment>> {
+    val runs = ArrayList<MutableList<Segment>>()
+    for (seg in segments) {
+        if (runs.isEmpty() || runs.last().last().tag != seg.tag) runs.add(mutableListOf(seg)) else runs.last().add(seg)
+    }
+    return runs
 }

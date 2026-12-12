@@ -23,4 +23,5 @@ Success: screen locked for an hour, one tap, a single clip covering at least the
 - Real-phone check: `tools/device-test.sh` (needs the owner's phone on USB).
 - Decisions go in `docs/DECISIONS.md` (reading taken — reason — how to change).
 - Spec and assumptions register: `PROJECT_SPEC.md`. Update a row when a test runs.
-- Published text is in English; everything internal is in English.
+- On-screen text is in English and Spanish (`values-es`, *usted*); the self-test fails on a missing translation.
+  Docs and everything internal are in English.

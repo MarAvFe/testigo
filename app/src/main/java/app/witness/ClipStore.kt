@@ -24,8 +24,10 @@ object ClipStore {
         }
     }
 
-    fun clipName(wallClockMs: Long): String =
-        "witness_" + SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(Date(wallClockMs)) + ".mp4"
+    /** [part] > 0 numbers the clips of one save that spans a quality or camera change. */
+    fun clipName(wallClockMs: Long, part: Int = 0): String =
+        "witness_" + SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(Date(wallClockMs)) +
+            (if (part > 0) "_$part" else "") + ".mp4"
 
     fun open(ctx: Context, name: String): Target =
         if (Build.VERSION.SDK_INT >= 29) openMediaStore(ctx, name) else openLegacy(ctx, name)

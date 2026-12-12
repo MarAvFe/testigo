@@ -17,13 +17,11 @@ import android.os.SystemClock
 import android.util.Log
 import android.util.Range
 import android.view.Surface
-import app.witness.core.FpsRange
+import app.witness.core.Quality
 import app.witness.core.VideoConfig
-import app.witness.core.VideoSize
 import app.witness.core.AUDIO_BITRATE
 import app.witness.core.AUDIO_SAMPLE_RATE
 import app.witness.core.avcLevelFor
-import app.witness.core.chooseVideoConfig
 import app.witness.core.orientationHint
 import app.witness.core.segmentBytes
 import java.io.File
@@ -37,6 +35,9 @@ class CameraRecorder(
     private val segmentsDir: File,
     private val handler: Handler,
     private val withAudio: Boolean,
+    private val quality: Quality,
+    private val front: Boolean,
+    @Volatile private var zoom: Float,
     private val listener: Listener,
 ) {
     interface Listener {
@@ -55,7 +56,7 @@ class CameraRecorder(
     private var config: VideoConfig? = null
     private var preview: Surface? = null
     private var nextFile: File? = null
-    private var counter = 0
+    private var chars: CameraCharacteristics? = null
     var recording = false
         private set
 
@@ -63,23 +64,24 @@ class CameraRecorder(
     fun start(deviceDegrees: Int) {
         if (recording || device != null) return
         try {
-            val id = backCameraId()
+            val id = CameraTuning.cameraId(cameras, front)
             val chars = cameras.getCameraCharacteristics(id)
-            val cfg = pickConfig(chars)
+            this.chars = chars
+            val cfg = CameraTuning.videoConfig(chars, quality).also { Log.i(TAG, "config $it") }
             config = cfg
             val first = newFile()
-            val mr = buildRecorder(cfg, first, orientationHint(chars.get(CameraCharacteristics.SENSOR_ORIENTATION) ?: 90, deviceDegrees))
+            val mr = buildRecorder(cfg, first, orientationHint(chars.get(CameraCharacteristics.SENSOR_ORIENTATION) ?: 90, deviceDegrees, front))
             recorder = mr
             cameras.openCamera(id, object : CameraDevice.StateCallback() {
                 override fun onOpened(camera: CameraDevice) {
                     device = camera
                     configureSession(startRecorderAfter = first)
                 }
-                override fun onDisconnected(camera: CameraDevice) = fail("Another app took the camera")
-                override fun onError(camera: CameraDevice, error: Int) = fail("Camera error $error")
+                override fun onDisconnected(camera: CameraDevice) = fail(R.string.err_camera_taken, "camera disconnected")
+                override fun onError(camera: CameraDevice, error: Int) = fail(R.string.err_camera, "camera error $error")
             }, handler)
         } catch (e: Exception) {
-            fail("Could not start the camera: ${e.message}")
+            fail(R.string.err_camera, "could not start the camera: ${e.message}")
         }
     }
 
@@ -92,6 +94,27 @@ class CameraRecorder(
         try { session?.stopRepeating() } catch (_: Exception) {}
         configureSession(startRecorderAfter = null)
     }
+
+    /** Change the zoom while recording: only the repeating request changes, the recorder never notices. */
+    fun setZoom(ratio: Float) {
+        zoom = ratio
+        val s = session ?: return
+        val cam = device ?: return
+        try { s.setRepeatingRequest(buildRequest(cam, currentOutputs), null, handler) } catch (e: Exception) {
+            Log.w(TAG, "zoom change refused", e)
+        }
+    }
+
+    private var currentOutputs: List<Surface> = emptyList()
+
+    private fun buildRequest(cam: CameraDevice, outputs: List<Surface>) =
+        cam.createCaptureRequest(CameraDevice.TEMPLATE_RECORD).apply {
+            outputs.forEach { addTarget(it) }
+            set(CaptureRequest.CONTROL_MODE, CaptureRequest.CONTROL_MODE_AUTO)
+            val fps = config!!.fps
+            set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, Range(fps, fps))
+            CameraTuning.apply(this, chars!!, zoom)
+        }.build()
 
     /** Close the current piece, release the camera. Calls onSegmentFinished(now, null) if a piece was recording. */
     fun stop() {
@@ -128,27 +151,19 @@ class CameraRecorder(
             override fun onConfigured(s: CameraCaptureSession) {
                 if (device == null) { s.close(); return }
                 session = s
+                currentOutputs = outputs
                 try {
-                    val req = cam.createCaptureRequest(CameraDevice.TEMPLATE_RECORD).apply {
-                        outputs.forEach { addTarget(it) }
-                        set(CaptureRequest.CONTROL_MODE, CaptureRequest.CONTROL_MODE_AUTO)
-                        val fps = config!!.fps
-                        set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, Range(fps, fps))
-                        if (stabilizationAvailable(cam.id)) {
-                            set(CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE, CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE_ON)
-                        }
-                    }.build()
-                    s.setRepeatingRequest(req, null, handler)
+                    s.setRepeatingRequest(buildRequest(cam, outputs), null, handler)
                     if (startRecorderAfter != null) {
                         mr.start()
                         recording = true
                         listener.onStarted(config!!, startRecorderAfter, SystemClock.elapsedRealtime())
                     }
                 } catch (e: Exception) {
-                    fail("Could not start recording: ${e.message}")
+                    fail(R.string.err_recorder, "could not start recording: ${e.message}")
                 }
             }
-            override fun onConfigureFailed(s: CameraCaptureSession) = fail("Camera refused the recording setup")
+            override fun onConfigureFailed(s: CameraCaptureSession) = fail(R.string.err_camera, "session configure failed")
         }, handler)
     }
 
@@ -191,36 +206,15 @@ class CameraRecorder(
                     listener.onSegmentFinished(SystemClock.elapsedRealtime(), nextFile)
                 MediaRecorder.MEDIA_RECORDER_INFO_MAX_FILESIZE_REACHED -> {
                     // The next file was not taken in time: the recorder has stopped by itself.
-                    fail("Recording stopped at a piece switch")
+                    fail(R.string.err_recorder, "max file size reached before the next file was taken")
                 }
             }
         }
-        mr.setOnErrorListener { _, what, extra -> fail("Recorder error $what/$extra") }
+        mr.setOnErrorListener { _, what, extra -> fail(R.string.err_recorder, "recorder error $what/$extra") }
         mr.prepare()
         return mr
     }
 
-    private fun pickConfig(chars: CameraCharacteristics): VideoConfig {
-        val map = chars.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
-            ?: error("camera has no stream configuration")
-        val sizes = map.getOutputSizes(MediaRecorder::class.java).map { VideoSize(it.width, it.height) }
-        val ranges = chars.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES).orEmpty()
-            .map { FpsRange(it.lower, it.upper) }
-        val avc = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos
-            .filter { it.isEncoder && it.supportedTypes.any { t -> t.equals(MediaFormat.MIMETYPE_VIDEO_AVC, true) } }
-        return chooseVideoConfig(
-            sizes, ranges,
-            minFrameDurationNs = { s -> map.getOutputMinFrameDuration(MediaRecorder::class.java, android.util.Size(s.width, s.height)) },
-            encoderSupports = { s, fps ->
-                avc.any {
-                    runCatching {
-                        it.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC).videoCapabilities
-                            .areSizeAndRateSupported(s.width, s.height, fps.toDouble())
-                    }.getOrDefault(false)
-                }
-            },
-        ).also { Log.i(TAG, "config $it") }
-    }
 
     private fun baselineSupported(level: Int): Boolean =
         MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos
@@ -233,23 +227,21 @@ class CameraRecorder(
                 }.getOrDefault(false)
             }
 
-    private fun stabilizationAvailable(id: String): Boolean =
-        cameras.getCameraCharacteristics(id)
-            .get(CameraCharacteristics.CONTROL_AVAILABLE_VIDEO_STABILIZATION_MODES)
-            ?.contains(CameraCharacteristics.CONTROL_VIDEO_STABILIZATION_MODE_ON) == true
 
-    private fun backCameraId(): String =
-        cameras.cameraIdList.firstOrNull {
-            cameras.getCameraCharacteristics(it).get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_BACK
-        } ?: cameras.cameraIdList.firstOrNull() ?: error("no camera")
 
-    private fun newFile(): File = File(segmentsDir, "seg_%06d.mp4".format(counter++))
+    // Process-wide: a quality change starts a new recorder while the old one's pieces are still in the buffer.
+    private fun newFile(): File = File(segmentsDir, "seg_%06d.mp4".format(counter.getAndIncrement()))
 
-    private fun fail(message: String) {
-        Log.e(TAG, message)
+    /** [userText] is what the screen shows; [detail] goes to the log for debugging. */
+    private fun fail(userText: Int, detail: String) {
+        Log.e(TAG, detail)
+        val message = ctx.getString(userText)
         stop() // closes the current piece first, so a failure still leaves it saveable
         listener.onFailed(message)
     }
 
-    companion object { const val TAG = "Witness" }
+    companion object {
+        const val TAG = "Witness"
+        private val counter = java.util.concurrent.atomic.AtomicInteger()
+    }
 }

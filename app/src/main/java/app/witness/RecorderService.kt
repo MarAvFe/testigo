@@ -22,6 +22,8 @@ import android.view.Surface
 import app.witness.core.SaveRequest
 import app.witness.core.SegmentLedger
 import app.witness.core.VideoConfig
+import app.witness.core.label
+import app.witness.core.splitByTag
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -45,6 +47,9 @@ class RecorderService : Service(), CameraRecorder.Listener {
         val savedCount: Int = 0,
         val lastSaved: String? = null,
         val error: String? = null,
+        val front: Boolean = false,
+        /** Measured bytes / requested bytes for this phone's encoder (see bufferBytes). */
+        val overshoot: Double = 1.0,
     )
 
     inner class LocalBinder : Binder() { val service: RecorderService get() = this@RecorderService }
@@ -66,6 +71,7 @@ class RecorderService : Service(), CameraRecorder.Listener {
         // Pieces left by a crash or a killed process are old buffer: they would have expired anyway.
         segmentsDir.listFiles()?.forEach { it.delete() }
         ledger = SegmentLedger(Prefs.bufferMinutes(this) * 60_000L)
+        state = state.copy(overshoot = Prefs.overshoot(this))
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel(CHANNEL, getString(R.string.channel_recording), NotificationManager.IMPORTANCE_LOW),
         )
@@ -86,12 +92,42 @@ class RecorderService : Service(), CameraRecorder.Listener {
         val audio = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         goForeground(audio)
         cam.post {
-            if (recorder?.recording == true) return@post
+            // Not just "recording": a recorder still opening the camera counts, or a second start (the activity
+            // created twice, seen behind the lock screen) opens the camera again and throws the first one off.
+            if (recorder != null) return@post
             wakeLock = getSystemService(PowerManager::class.java)
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "witness:recording").apply { acquire() }
-            recorder = CameraRecorder(this, segmentsDir, cam, audio, this).also { it.start(deviceDegrees) }
+            this.deviceDegrees = deviceDegrees
+            this.audio = audio
+            recorder = newRecorder().also { it.start(deviceDegrees) }
         }
     }
+
+    private var deviceDegrees = 0
+    private var audio = false
+    private var preview: Surface? = null
+
+    private fun newRecorder(): CameraRecorder {
+        val front = Prefs.frontCamera(this)
+        state = state.copy(front = front)
+        return CameraRecorder(this, segmentsDir, cam, audio, Prefs.quality(this), front, Prefs.zoom(this), this)
+            .also { it.setPreview(preview) }
+    }
+
+    /**
+     * Quality or camera changed: if recording, close the current piece and start again with the new settings (a
+     * cut of about a second, which the owner accepted). Pieces from before stay in the buffer; a save that spans
+     * the change becomes one clip per format.
+     */
+    fun applyRecordingSettings() = cam.post {
+        val old = recorder ?: return@post
+        if (!old.recording) return@post
+        old.stop()
+        recorder = newRecorder().also { it.start(deviceDegrees) }
+    }
+
+    /** Zoom while recording; saved so the next start and the NOT RECORDING view use it too. */
+    fun setZoom(ratio: Float) = cam.post { recorder?.setZoom(ratio) }
 
     /**
      * Save the buffer; recording continues. The clip appears when the piece recording now finishes. If recording
@@ -135,7 +171,7 @@ class RecorderService : Service(), CameraRecorder.Listener {
     /** Called from the main thread; waits until the camera no longer draws into the old surface. */
     fun setPreview(surface: Surface?) {
         val done = CountDownLatch(1)
-        cam.post { recorder?.setPreview(surface); done.countDown() }
+        cam.post { preview = surface; recorder?.setPreview(surface); done.countDown() }
         done.await(1500, TimeUnit.MILLISECONDS)
     }
 
@@ -144,7 +180,7 @@ class RecorderService : Service(), CameraRecorder.Listener {
     // --- CameraRecorder.Listener (camera thread) ---
 
     override fun onStarted(config: VideoConfig, file: File, startMs: Long) {
-        ledger.start(file.name, startMs)
+        ledger.start(file.name, startMs, config.label() + if (state.front) "-front" else "-back")
         state = state.copy(recording = true, startedAtMs = startMs, config = config, error = null)
         publish()
         updateNotification()
@@ -152,6 +188,7 @@ class RecorderService : Service(), CameraRecorder.Listener {
 
     override fun onSegmentFinished(endMs: Long, nextFile: File?) {
         val ready = ledger.finish(endMs, nextFile?.name)
+        measureOvershoot()
         ready.forEach(::writeClip)
         prune()
         publish()
@@ -178,29 +215,48 @@ class RecorderService : Service(), CameraRecorder.Listener {
         state = state.copy(savingNow = state.savingNow + 1)
         val pressWallMs = System.currentTimeMillis() - (SystemClock.elapsedRealtime() - req.pressMs)
         joinPool.execute {
-            val name = ClipStore.clipName(pressWallMs)
-            var ok = false
-            try {
-                val target = ClipStore.open(this, name)
+            // Pieces of different formats (a quality or camera change inside the buffer) can't share one MP4.
+            val runs = splitByTag(req.segments)
+            var ok = true
+            var name = ""
+            runs.forEachIndexed { i, run ->
+                name = ClipStore.clipName(pressWallMs, part = if (runs.size > 1) i + 1 else 0)
+                var done = false
                 try {
-                    ClipJoiner.join(req.segments.map { File(segmentsDir, it.file) }, target.fd.fileDescriptor)
-                    ok = true
-                } finally {
-                    target.finish(ok)
+                    val target = ClipStore.open(this, name)
+                    try {
+                        ClipJoiner.join(run.map { File(segmentsDir, it.file) }, target.fd.fileDescriptor)
+                        done = true
+                    } finally {
+                        target.finish(done)
+                    }
+                } catch (e: Exception) {
+                    Log.e(CameraRecorder.TAG, "save failed", e)
                 }
-            } catch (e: Exception) {
-                Log.e(CameraRecorder.TAG, "save failed", e)
+                ok = ok && done
             }
             cam.post {
                 ledger.release(req)
                 state = if (ok) state.copy(savingNow = state.savingNow - 1, savedCount = state.savedCount + 1, lastSaved = name)
-                else state.copy(savingNow = state.savingNow - 1, error = "Could not save the clip")
+                else state.copy(savingNow = state.savingNow - 1, error = getString(R.string.err_save))
                 prune()
                 publish()
                 updateNotification()
                 if (recorder == null && state.savingNow == 0) { stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }
             }
         }
+    }
+
+    /** Learn how far the encoder writes past the bitrate it was given, from the piece that just closed. */
+    private fun measureOvershoot() {
+        val seg = ledger.finishedSegments.lastOrNull() ?: return
+        val cfg = state.config ?: return
+        if (seg.durationMs < 3_000) return // a short piece (a stop) is mostly container overhead
+        val bytes = File(segmentsDir, seg.file).length()
+        val measured = bytes * 1000.0 / seg.durationMs / cfg.bytesPerSecond
+        val smoothed = (0.5 * state.overshoot + 0.5 * measured).coerceIn(0.5, 3.0)
+        state = state.copy(overshoot = smoothed)
+        Prefs.setOvershoot(this, smoothed)
     }
 
     private fun prune() {

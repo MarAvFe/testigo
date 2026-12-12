@@ -151,4 +151,16 @@ class SegmentLedgerTest {
     @Test fun savingWithNothingHeldGivesNothing() {
         assertEquals(null, SegmentLedger(60 * s).saveHeld(10 * s))
     }
+
+    @Test fun piecesCarryTheirFormatAndSavesSplitWhereItChanges() {
+        val l = SegmentLedger(60 * s)
+        l.start("a0", 0, "1080p60")
+        l.finish(15 * s, "a1")
+        l.finish(30 * s, null)
+        l.start("b0", 31 * s, "720p30")
+        l.finish(46 * s, "b1")
+        val segs = l.finishedSegments
+        assertEquals(listOf("1080p60", "1080p60", "720p30"), segs.map { it.tag })
+        assertEquals(listOf(listOf("a0", "a1"), listOf("b0")), splitByTag(segs).map { run -> run.map { it.file } })
+    }
 }

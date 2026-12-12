@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Witness</string>
+    <string name="app_name" translatable="false">Witness</string>
     <string name="save">SAVE</string>
     <string name="stop">Stop</string>
     <string name="minutes_short">%1$d min</string>
@@ -20,4 +20,15 @@
     <string name="idle_saved">Saved in %1$s</string>
     <string name="idle_hint">Nothing is being kept right now.</string>
     <string name="clips_where">Your clips are in %1$s (Files or Gallery app).</string>
+    <string name="rec_banner" translatable="false">● Witness REC</string>
+    <string name="quality_chip" translatable="false">%1$s ▾</string>
+    <string name="size_mb" translatable="false">%1$d MB</string>
+    <string name="size_gb">%1$.1f GB</string>
+    <string name="zoom_label" translatable="false">%1$.1f×</string>
+    <string name="camera_front">⇄ Front</string>
+    <string name="camera_back">⇄ Back</string>
+    <string name="err_camera_taken">Another app took the camera.</string>
+    <string name="err_camera">The camera stopped working.</string>
+    <string name="err_recorder">Recording stopped unexpectedly.</string>
+    <string name="err_save">Could not save the clip.</string>
 </resources>
