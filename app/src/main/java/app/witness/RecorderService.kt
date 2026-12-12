@@ -92,10 +92,19 @@ class RecorderService : Service(), CameraRecorder.Listener {
         }
     }
 
-    /** Save the buffer; recording continues. The clip appears when the piece recording now finishes. */
+    /**
+     * Save the buffer; recording continues. The clip appears when the piece recording now finishes. If recording
+     * has stopped (by Stop or a failure), whatever the buffer still holds is saved at once.
+     */
     fun save() = cam.post {
-        if (recorder?.recording != true) return@post
-        ledger.requestSave(SystemClock.elapsedRealtime())
+        val now = SystemClock.elapsedRealtime()
+        if (recorder?.recording != true) {
+            ledger.saveHeld(now)?.let(::writeClip)
+            publish()
+            updateNotification()
+            return@post
+        }
+        ledger.requestSave(now)
         publish()
         updateNotification()
     }
@@ -141,6 +150,13 @@ class RecorderService : Service(), CameraRecorder.Listener {
     override fun onSegmentFinished(endMs: Long, nextFile: File?) {
         val ready = ledger.finish(endMs, nextFile?.name)
         ready.forEach(::writeClip)
+        prune()
+        publish()
+    }
+
+    override fun onSegmentLost() {
+        ledger.currentFile?.let { File(segmentsDir, it).delete() }
+        ledger.abandon().forEach(::writeClip)
         prune()
         publish()
     }

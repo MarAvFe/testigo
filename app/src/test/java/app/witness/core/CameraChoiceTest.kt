@@ -57,4 +57,11 @@ class CameraChoiceTest {
         assertEquals(0, snapDeviceDegrees(350))
         assertEquals(270, snapDeviceDegrees(260))
     }
+
+    @Test fun baselineLevelsFitEachDefaultConfig() {
+        assertEquals(0x2000, avcLevelFor(VideoConfig(fhd, 60, 16_000_000)))           // 4.2
+        assertEquals(0x800, avcLevelFor(VideoConfig(fhd, 30, 10_000_000)))            // 4.0
+        assertEquals(0x200, avcLevelFor(VideoConfig(VideoSize(1280, 720), 30, 6_000_000))) // 3.1
+        assertEquals(null, avcLevelFor(VideoConfig(VideoSize(7680, 4320), 60, 16_000_000)))
+    }
 }

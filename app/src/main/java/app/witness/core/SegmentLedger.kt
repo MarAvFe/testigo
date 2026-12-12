@@ -69,6 +69,29 @@ class SegmentLedger(bufferMs: Long) {
         return id
     }
 
+    /**
+     * The piece being recorded is lost (the recorder failed and could not close it). It is forgotten, and saves
+     * waiting for it become ready with the pieces they already pinned; saves with nothing to join are dropped.
+     */
+    fun abandon(): List<SaveRequest> {
+        current = null
+        val ready = waiting.filter { it.pinned.isNotEmpty() }.map { SaveRequest(it.id, it.pressMs, it.pinned) }
+        waiting.clear()
+        return ready
+    }
+
+    /**
+     * Save while nothing is recording (after a stop or a failure): the finished pieces that overlap
+     * [pressMs - buffer, pressMs], pinned and ready now, or null if there are none.
+     */
+    fun saveHeld(pressMs: Long): SaveRequest? {
+        check(current == null) { "a piece is recording: use requestSave" }
+        val segs = finished.filter { it.endMs > pressMs - bufferMs && it.startMs <= pressMs }
+        if (segs.isEmpty()) return null
+        segs.forEach { pin(it.file) }
+        return SaveRequest(nextId++, pressMs, segs)
+    }
+
     /** A save finished (or failed): its pieces may be pruned again. */
     fun release(request: SaveRequest) = request.segments.forEach { unpin(it.file) }
 

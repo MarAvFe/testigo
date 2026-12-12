@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- Recording no longer stops at the first 15-second piece switch on phones whose encoder uses B-frames (Pixel 8a):
+  Witness asks for H.264 Baseline profile.
+- SAVE after a recording failure saves what the buffer still holds instead of doing nothing.
+
+### Known issues
+- Each piece switch (about every 9 s on a Pixel 8a) loses about 0.4 s of video while the recorder waits for a key
+  frame.
+
 ### Added
 - Rolling video buffer (2/5/10/20 min, default 5) at 1080p60 or 1080p30 that keeps recording with the screen locked
   or the app in the background.

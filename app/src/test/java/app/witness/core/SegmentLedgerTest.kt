@@ -118,4 +118,37 @@ class SegmentLedgerTest {
         recorded(l, 15, 30)
         assertEquals(37 * s, l.heldMs(37 * s))
     }
+
+    @Test fun aLostPieceReleasesWaitingSavesWithWhatTheyPinned() {
+        val l = SegmentLedger(60 * s)
+        recorded(l, 15, 30) // p0, p1 finished; p2 recording
+        l.requestSave(35 * s)
+        val ready = l.abandon()
+        assertEquals(1, ready.size)
+        assertEquals(listOf("p0", "p1"), ready[0].segments.map { it.file })
+        assertEquals(null, l.currentFile)
+        assertEquals(0, l.pendingCount)
+    }
+
+    @Test fun aLostFirstPieceDropsTheSaveThatHasNothing() {
+        val l = SegmentLedger(60 * s)
+        l.start("p0", 0)
+        l.requestSave(5 * s)
+        assertTrue(l.abandon().isEmpty())
+    }
+
+    @Test fun savingAfterAFailureTakesTheHeldPiecesAtOnceAndPinsThem() {
+        val l = SegmentLedger(60 * s)
+        recorded(l, 15, 30)
+        l.abandon()
+        val req = l.saveHeld(40 * s)!!
+        assertEquals(listOf("p0", "p1"), req.segments.map { it.file })
+        assertTrue(l.prune(500 * s).isEmpty()) // pinned until released
+        l.release(req)
+        assertEquals(2, l.prune(500 * s).size)
+    }
+
+    @Test fun savingWithNothingHeldGivesNothing() {
+        assertEquals(null, SegmentLedger(60 * s).saveHeld(10 * s))
+    }
 }

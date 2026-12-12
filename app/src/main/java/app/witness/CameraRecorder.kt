@@ -7,6 +7,7 @@ import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraDevice
 import android.hardware.camera2.CameraManager
 import android.hardware.camera2.CaptureRequest
+import android.media.MediaCodecInfo
 import android.media.MediaCodecList
 import android.media.MediaFormat
 import android.media.MediaRecorder
@@ -21,6 +22,7 @@ import app.witness.core.VideoConfig
 import app.witness.core.VideoSize
 import app.witness.core.AUDIO_BITRATE
 import app.witness.core.AUDIO_SAMPLE_RATE
+import app.witness.core.avcLevelFor
 import app.witness.core.chooseVideoConfig
 import app.witness.core.orientationHint
 import app.witness.core.segmentBytes
@@ -41,6 +43,8 @@ class CameraRecorder(
         fun onStarted(config: VideoConfig, file: File, startMs: Long)
         /** The current piece closed at [endMs]; recording continues on [nextFile], or has stopped if it is null. */
         fun onSegmentFinished(endMs: Long, nextFile: File?)
+        /** The current piece could not be closed (the recorder failed): it is unusable and recording has stopped. */
+        fun onSegmentLost()
         fun onFailed(message: String)
     }
 
@@ -98,15 +102,19 @@ class CameraRecorder(
         session = null
         val mr = recorder
         recorder = null
+        var closed = true
         if (mr != null) {
             try { if (wasRecording) mr.stop() } catch (e: RuntimeException) {
-                Log.w(TAG, "recorder stop failed (piece may be empty)", e)
+                Log.w(TAG, "recorder stop failed: the current piece is lost", e)
+                closed = false
             }
             mr.release()
         }
         try { device?.close() } catch (_: Exception) {}
         device = null
-        if (wasRecording) listener.onSegmentFinished(SystemClock.elapsedRealtime(), null)
+        if (wasRecording) {
+            if (closed) listener.onSegmentFinished(SystemClock.elapsedRealtime(), null) else listener.onSegmentLost()
+        }
     }
 
     val videoConfig: VideoConfig? get() = config
@@ -151,6 +159,12 @@ class CameraRecorder(
         mr.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
         mr.setOutputFile(first)
         mr.setVideoEncoder(MediaRecorder.VideoEncoder.H264)
+        val level = avcLevelFor(cfg)
+        if (level != null && baselineSupported(level)) {
+            mr.setVideoEncodingProfileLevel(MediaCodecInfo.CodecProfileLevel.AVCProfileBaseline, level)
+        } else {
+            Log.w(TAG, "no Baseline H.264 at level $level: piece switches may fail if the encoder uses B-frames")
+        }
         mr.setVideoSize(cfg.size.width, cfg.size.height)
         mr.setVideoFrameRate(cfg.fps)
         mr.setVideoEncodingBitRate(cfg.videoBitrate)
@@ -207,6 +221,17 @@ class CameraRecorder(
             },
         ).also { Log.i(TAG, "config $it") }
     }
+
+    private fun baselineSupported(level: Int): Boolean =
+        MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos
+            .filter { it.isEncoder && it.supportedTypes.any { t -> t.equals(MediaFormat.MIMETYPE_VIDEO_AVC, true) } }
+            .any { info ->
+                runCatching {
+                    info.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC).profileLevels.any {
+                        it.profile == MediaCodecInfo.CodecProfileLevel.AVCProfileBaseline && it.level >= level
+                    }
+                }.getOrDefault(false)
+            }
 
     private fun stabilizationAvailable(id: String): Boolean =
         cameras.getCameraCharacteristics(id)
