@@ -1,0 +1,26 @@
+# Draft for F-Droid's fdroiddata repo (metadata/app.testigo.yml). Submit it with a merge request there; see
+# DEVELOPING.md → "Releasing on F-Droid". Texts, icon and screenshots come from fastlane/ in this repo.
+Categories:
+  - Multimedia
+License: MIT
+SourceCode: https://github.com/MarAvFe/testigo
+IssueTracker: https://github.com/MarAvFe/testigo/issues
+Changelog: https://github.com/MarAvFe/testigo/blob/HEAD/CHANGELOG.md
+
+AutoName: TestigoCam
+
+RepoType: git
+Repo: https://github.com/MarAvFe/testigo.git
+
+Builds:
+  - versionName: 0.1.0
+    versionCode: 2
+    commit: v0.1.0
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 0.1.0
+CurrentVersionCode: 2

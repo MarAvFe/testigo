@@ -1,0 +1,1 @@
+Cámara que guarda los últimos minutos con un toque, sin dejar de grabar.

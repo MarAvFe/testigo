@@ -40,6 +40,20 @@ print(" ".join(sorted(default - en)))
 PY
 )
 [ -z "$missing" ] || fail "strings missing in values-en: $missing"
+
+# F-Droid listing: both languages have the texts, the short description fits, and this version has a changelog.
+vc=$(grep -oE 'versionCode = [0-9]+' app/build.gradle.kts | grep -oE '[0-9]+')
+for loc in es-ES en-US; do
+  d=fastlane/metadata/android/$loc
+  for f in title.txt short_description.txt full_description.txt changelogs/$vc.txt; do
+    [ -s "$d/$f" ] || fail "F-Droid listing: $d/$f missing (versionCode $vc)"
+  done
+  n=$(python3 -c "import sys; print(len(open(sys.argv[1], encoding='utf-8').read().strip()))" "$d/short_description.txt")
+  [ "$n" -le 80 ] || fail "F-Droid listing: $loc short description is $n chars (max 80)"
+  n=$(python3 -c "import sys; print(len(open(sys.argv[1], encoding='utf-8').read().strip()))" "$d/changelogs/$vc.txt")
+  [ "$n" -le 500 ] || fail "F-Droid listing: $loc changelog is $n chars (max 500)"
+done
+grep -q "versionCode: $vc" docs/fdroid/app.testigo.yml || fail "docs/fdroid/app.testigo.yml doesn't list versionCode $vc"
 # camera|microphone = 0x40|0x80 = 0xc0
 grep -q 'foregroundServiceType(0x01010599)=(type 0x11)0xc0' <<<"$manifest" || fail "service is not a camera+microphone foreground service"
 

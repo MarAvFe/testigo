@@ -1,0 +1,1 @@
+A camera that keeps the last few minutes with one tap, without stopping.

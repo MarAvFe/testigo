@@ -1,0 +1,21 @@
+Testigo ("witness" in Spanish) records nonstop and always holds the last few minutes. When something happens, tap SAVE: those minutes are kept as one video, and recording carries on without a break.
+
+It is made for being on foot when things happen fast: at a protest, in an argument on the street, at any moment you may want to show later.
+
+How to use it
+• Open Testigo: it starts recording by itself.
+• Lock the screen, switch apps or put the phone away: it keeps recording. A notification shows it at all times.
+• Tap SAVE on the big button, on the notification (also from the lock screen) or with a volume key. The video appears in your gallery under DCIM/Testigo.
+• Stop saves what was recorded up to then and shows the yellow NOT RECORDING screen.
+
+Options
+• How much it holds: 2, 5, 10 or 20 minutes.
+• Quality: 1080p at 60 or 30 fps, 720p or 360p, with the space each one takes.
+• Pinch or slider zoom, back or front camera.
+
+Privacy
+Testigo has no internet permission: nothing leaves the phone. Footage older than the chosen length is deleted by itself, so it never fills the phone. Saved videos stay until you delete them.
+
+Before recording other people, check what the law allows where you are.
+
+Works on Android 8.0 and newer. Open source (MIT). The app is in Spanish and English and follows the phone's language.

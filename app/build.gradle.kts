@@ -13,7 +13,7 @@ android {
         // Covers roughly 95% of phones in use; going lower means a different recording design.
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        versionCode = 2 // 1 was only ever on the owner's phone; bumping it also makes launchers refresh the label
         versionName = "0.1.0"
     }
 

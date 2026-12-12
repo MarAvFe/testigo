@@ -1,0 +1,1 @@
+Primera versión: búfer de 2 a 20 minutos, GUARDAR sin dejar de grabar, pantalla NO GRABANDO, calidad de 360p a 1080p60, zoom, cámara frontal.

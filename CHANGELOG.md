@@ -19,6 +19,8 @@ All notable changes to this project are documented here. The format follows
   Start recording and My clips, instead of closing the app.
 
 ### Added
+- F-Droid listing in Spanish and English (`fastlane/`), a draft of F-Droid's metadata file, and
+  `tools/store-screenshots.sh`. The self-test checks the listing is complete for the current version.
 - Quality menu (tap the quality, e.g. "1080p60 ▾"): 1080p60, 1080p30, 720p30, 360p30, each with the space the
   current buffer takes at it, measured from what the phone really writes. Changing it while recording costs a
   short cut; a save that spans the change gives one clip per quality.
