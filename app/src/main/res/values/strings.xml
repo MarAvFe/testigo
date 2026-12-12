@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Riotcorder</string>
+    <string name="save">SAVE</string>
+    <string name="stop">Stop</string>
+    <string name="minutes_short">%1$d min</string>
+    <string name="starting">Starting camera…</string>
+    <string name="need_camera">Riotcorder needs the camera to record. Allow it in Settings → Apps → Riotcorder.</string>
+    <string name="hint">Tap SAVE (or a volume key) to keep the buffer. Recording never stops.</string>
+    <string name="saving">Saving… recording continues</string>
+    <string name="saved_as">%1$d saved in %2$s</string>
+    <string name="channel_recording">Recording</string>
+    <string name="notif_title">Riotcorder is recording</string>
+    <string name="notif_buffer">Holding the last %1$d min. SAVE keeps it.</string>
+    <string name="notif_saving">Saving… recording continues</string>
+    <string name="notif_saved">%1$d saved · still recording</string>
+</resources>

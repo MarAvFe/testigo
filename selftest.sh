@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# One command that proves the build: unit tests for the pure logic, a debug APK, and checks on what the APK declares.
+# Uses the local toolchain from tools/env.sh unless JAVA_HOME / ANDROID_HOME are already set (CI).
+# The on-phone check (record, save, inspect the clip) is tools/device-test.sh: it needs a phone, so it is separate.
+set -uo pipefail
+cd "$(dirname "$0")"
+. tools/env.sh
+[ -f local.properties ] || printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
+
+fail() { echo "SELFTEST FAIL: $*"; exit 1; }
+
+./gradlew -q --console=plain testDebugUnitTest assembleDebug || fail "gradle build or unit tests"
+apk=app/build/outputs/apk/debug/app-debug.apk
+[ -f "$apk" ] || fail "no APK at $apk"
+
+aapt=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt 2>/dev/null | sort -V | tail -1)
+[ -n "$aapt" ] || fail "aapt not found in build-tools"
+badging=$("$aapt" dump badging "$apk")
+perms=$("$aapt" dump permissions "$apk")
+manifest=$("$aapt" dump xmltree "$apk" AndroidManifest.xml)
+
+grep -q "sdkVersion:'26'" <<<"$badging" || fail "minSdk is not 26"
+for p in CAMERA RECORD_AUDIO FOREGROUND_SERVICE_CAMERA FOREGROUND_SERVICE_MICROPHONE WAKE_LOCK POST_NOTIFICATIONS; do
+  grep -q "android.permission.$p'" <<<"$perms" || fail "missing permission $p"
+done
+# No network: the app must never be able to send footage anywhere by itself.
+grep -q "android.permission.INTERNET'" <<<"$perms" && fail "INTERNET permission must not be declared"
+# camera|microphone = 0x40|0x80 = 0xc0
+grep -q 'foregroundServiceType(0x01010599)=(type 0x11)0xc0' <<<"$manifest" || fail "service is not a camera+microphone foreground service"
+
+tests=$(grep -ho 'tests="[0-9]*"' app/build/test-results/testDebugUnitTest/*.xml | grep -o '[0-9]*' | paste -sd+ | bc)
+echo "SELFTEST PASS ($tests unit tests, APK $(du -k "$apk" | cut -f1) KB)"
