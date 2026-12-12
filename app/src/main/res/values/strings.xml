@@ -5,20 +5,20 @@
     <string name="quality_chip" translatable="false">%1$s ▾</string>
     <string name="size_mb" translatable="false">%1$d MB</string>
     <string name="zoom_label" translatable="false">%1$.1f×</string>
-    <string name="save">GUARDAR</string>
+    <string name="save">CLIP</string>
     <string name="stop">Detener</string>
     <string name="minutes_short">%1$d min</string>
     <string name="starting">Iniciando cámara…</string>
     <string name="need_camera">Testigo necesita la cámara para grabar. Permítala en Ajustes → Apps → TestigoCam.</string>
-    <string name="hint">Toque GUARDAR (o una tecla de volumen) para conservar lo grabado. La grabación nunca se detiene.</string>
+    <string name="hint">Toque CLIP (o una tecla de volumen) para conservar lo grabado. La grabación nunca se detiene.</string>
     <string name="saving">Guardando… sigue grabando</string>
     <string name="saved_as">%1$d guardados en %2$s</string>
     <string name="channel_recording">Grabación</string>
     <string name="notif_title">Testigo está grabando</string>
-    <string name="notif_buffer">Conserva los últimos %1$d min. GUARDAR los mantiene.</string>
+    <string name="notif_buffer">Conserva los últimos %1$d min. CLIP los mantiene.</string>
     <string name="notif_saving">Guardando… sigue grabando</string>
     <string name="notif_saved">%1$d guardados · sigue grabando</string>
-    <string name="not_recording">NO\nGRABANDO</string>
+    <string name="not_recording">NO ESTÁ\nGRABANDO</string>
     <string name="start_recording">● Empezar a grabar</string>
     <string name="my_clips">Mis videos</string>
     <string name="idle_saving">Guardando lo grabado…</string>

@@ -1,20 +1,20 @@
-Testigo graba sin parar y conserva siempre los últimos minutos. Cuando pasa algo, toque GUARDAR: esos minutos quedan en un solo video y la grabación sigue, sin cortes.
+Cam graba sin parar y conserva siempre los últimos minutos. Cuando pasa algo, toque CLIP: esos minutos quedan en un solo video y la grabación sigue, sin cortes.
 
 Está hecha para cuando usted va a pie y las cosas pasan rápido: en una protesta, en una discusión en la calle, en cualquier momento que quiera poder mostrar después.
 
 Cómo se usa
-• Abra Testigo: empieza a grabar sola.
-• Bloquee la pantalla, cambie de app o guarde el teléfono: sigue grabando. Una notificación lo indica en todo momento.
-• Toque GUARDAR en el botón grande, en la notificación (también desde la pantalla bloqueada) o con una tecla de volumen. El video aparece en la galería, en DCIM/Testigo.
-• Detener guarda lo grabado hasta ese momento y muestra la pantalla amarilla NO GRABANDO.
+• Abra Cam: y empieza a grabar.
+• Bloquee la pantalla, cambie de app o guarde el teléfono: sigue grabando. Una notificación le indica en todo momento.
+• Toque CLIP en el botón grande, en la notificación (también desde la pantalla bloqueada) o con una tecla de volumen. El video aparece en la galería, en DCIM/Testigo.
+• Detener guarda lo grabado hasta ese momento y muestra con la pantalla amarilla NO ESTÁ GRABANDO.
 
 Opciones
-• Cuánto conserva: 2, 5, 10 o 20 minutos.
-• Calidad: 1080p a 60 o 30 fps, 720p o 360p, con el espacio que ocupa cada una.
-• Zoom con los dedos o con la barra lateral, cámara trasera o frontal.
+• Tamaño del clip: 2, 5, 10 o 20 minutos.
+• Calidad: 1080p/60 o 30fps, 720p o 360p, con el espacio estimado que ocupa cada una.
+• Zoom y cámara frontal.
 
 Privacidad
-Testigo no tiene permiso de internet: nada sale del teléfono. Lo grabado más viejo que el tiempo elegido se borra solo, así que nunca llena la memoria. Los videos guardados se quedan hasta que usted los borre.
+Testigo no tiene permiso de internet: nada sale del teléfono. Lo grabado más viejo que el tiempo elegido se borra solo, así que nunca llena la memoria.
 
 Antes de grabar a otras personas, infórmese de lo que permite la ley donde usted está.
 
