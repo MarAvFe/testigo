@@ -1,1 +1,1 @@
-Cámara que guarda los últimos minutos con un toque, sin dejar de grabar.
+Grabe continuamente, guarde solo los clips más relevantes.
