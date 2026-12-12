@@ -3,6 +3,7 @@
 Categories:
   - Multimedia
 License: MIT
+AuthorName: MarAvFe
 SourceCode: https://github.com/MarAvFe/testigo
 IssueTracker: https://github.com/MarAvFe/testigo/issues
 Changelog: https://github.com/MarAvFe/testigo/blob/HEAD/CHANGELOG.md
@@ -15,7 +16,7 @@ Repo: https://github.com/MarAvFe/testigo.git
 Builds:
   - versionName: 0.1.0
     versionCode: 2
-    commit: v0.1.0
+    commit: 8c5b93af254c3e8ee21d0c06745dd573c4e9a010 # v0.1.0; fdroiddata wants the full hash, not the tag
     subdir: app
     gradle:
       - yes
