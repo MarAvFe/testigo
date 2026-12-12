@@ -1,5 +1,6 @@
 <resources>
-    <string name="app_name" translatable="false">Testigo</string>
+    <!-- Launcher label: "Cam" so it is easy to find among apps; package and in-app name stay Testigo. -->
+    <string name="app_name" translatable="false">TestigoCam</string>
     <string name="rec_banner" translatable="false">● Testigo REC</string>
     <string name="quality_chip" translatable="false">%1$s ▾</string>
     <string name="size_mb" translatable="false">%1$d MB</string>
@@ -8,7 +9,7 @@
     <string name="stop">Detener</string>
     <string name="minutes_short">%1$d min</string>
     <string name="starting">Iniciando cámara…</string>
-    <string name="need_camera">Testigo necesita la cámara para grabar. Permítala en Ajustes → Apps → Testigo.</string>
+    <string name="need_camera">Testigo necesita la cámara para grabar. Permítala en Ajustes → Apps → TestigoCam.</string>
     <string name="hint">Toque GUARDAR (o una tecla de volumen) para conservar lo grabado. La grabación nunca se detiene.</string>
     <string name="saving">Guardando… sigue grabando</string>
     <string name="saved_as">%1$d guardados en %2$s</string>

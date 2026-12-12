@@ -19,9 +19,11 @@ Success: screen locked for an hour, one tap, a single clip covering at least the
 
 ## Working here
 
+- The launcher icon is generated: edit the grid in `tools/make-icon.py` and rerun it, never the XML it writes.
 - Self-test: `./selftest.sh`. Run it before every commit; it must print `SELFTEST PASS`.
 - Real-phone check: `tools/device-test.sh` (needs the owner's phone on USB).
 - Decisions go in `docs/DECISIONS.md` (reading taken — reason — how to change).
 - Spec and assumptions register: `PROJECT_SPEC.md`. Update a row when a test runs.
-- On-screen text is in English and Spanish (`values-es`, *usted*); the self-test fails on a missing translation.
+- On-screen text is Spanish by default (`values/`, *usted*) with English in `values-en/`; the self-test fails on a
+  missing English string.
   Docs and everything internal are in English.
